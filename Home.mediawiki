@@ -1,11 +1,11 @@
-= TNQMetro documentation =
-=== Table of Contents ===
+=TNQMetro documentation=
+===Table of Contents===
 * Functions for finite size systems
-** High level functions  
-** Low level functions  
-*** Problems with exact derivative  
-*** Problems with discrete approximation of the derivative  
-* Functions for infinite size systems  
-** High level functions  
-** Low level functions  
-* Auxiliary functions
+** [https://github.com/kchabuda/TNQMetro/wiki/Functions-for-finite-size-systems:-High-level-functions High level functions]
+** [https://github.com/kchabuda/TNQMetro/wiki/Functions-for-finite-size-systems:-Low-level-functions Low level functions]
+*** [https://github.com/kchabuda/TNQMetro/wiki/Functions-for-finite-size-systems:-Low-level-functions:-Problems-with-exact-derivative Problems with exact derivative]
+*** [https://github.com/kchabuda/TNQMetro/wiki/Functions-for-finite-size-systems:-Low-level-functions:-Problems-with-discrete-approximation-of-the-derivative Problems with discrete approximation of the derivative]
+* Functions for infinite size systems
+** [https://github.com/kchabuda/TNQMetro/wiki/Functions-for-infinite-size-systems:-High-level-functions High level functions]
+** [https://github.com/kchabuda/TNQMetro/wiki/Functions-for-infinite-size-systems:-Low-level-functions Low level functions]
+* [https://github.com/kchabuda/TNQMetro/wiki/Auxiliary-functions Auxiliary functions]
