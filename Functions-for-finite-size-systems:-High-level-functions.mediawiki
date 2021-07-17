@@ -1,0 +1,182 @@
+=fin=
+'''fin(N, so_before_list, h, so_after_list, BC='O', L_ini=None, psi0_ini=None, imprecision=10**-2, D_L_max=100, D_L_max_forced=False, L_herm=True, D_psi0_max=100, D_psi0_max_forced=False)'''
+
+Optimization of the QFI over operator L (in MPO representation) and wave function psi0 (in MPS representation) and check of convergence in their bond dimensions. Function for finite size systems.
+
+User has to provide information about the dynamics by specifying the quantum channel. It is assumed that the quantum channel is translationally invariant and is built from layers of quantum operations.
+User has to provide one defining operation for each layer as a local superoperator. These local superoperators have to be input in order of their action on the system.
+Parameter encoding is a stand out quantum operation. It is assumed that the parameter encoding acts only once and is unitary so the user has to provide only its generator h.
+Generator h has to be diagonal in computational basis, or in other words, it is assumed that local superoperators are expressed in the eigenbasis of h.
+
+Parameters:
+  N: integer
+    Number of sites in the chain of tensors (usually number of particles).
+  so_before_list: list of ndarrays of a shape (d**(2*k),d**(2*k)) where k describes on how many sites a particular local superoperator acts
+    List of local superoperators (in order) which act before unitary parameter encoding.
+  h: ndarray of a shape (d,d)
+    Generator of unitary parameter encoding. Dimension d is the dimension of local Hilbert space (dimension of physical index).
+    Generator h has to be diagonal in the computational basis, or in other words, it is assumed that local superoperators are expressed in the eigenbasis of h.
+  so_after_list: list of ndarrays of a shape (d**(2*k),d**(2*k)) where k describes on how many sites particular local superoperator acts
+    List of local superoperators (in order) which act after unitary parameter encoding.
+  BC: 'O' or 'P', optional
+    Boundary conditions, 'O' for OBC, 'P' for PBC.
+  L_ini: list of length N of ndarrays of a shape (Dl_L,Dr_L,d,d) for OBC (Dl_L, Dr_L can vary between sites) or ndarray of a shape (D_L,D_L,d,d,N) for PBC, optional
+    Initial MPO for L.
+  psi0_ini: list of length N of ndarrays of a shape (Dl_psi0,Dr_psi0,d) for OBC (Dl_psi0, Dr_psi0 can vary between sites) or ndarray of a shape (D_psi0,D_psi0,d,N) for PBC, optional
+    Initial MPS for psi0.
+  imprecision: float, optional
+    Expected relative imprecision of the end results.
+  D_L_max: integer, optional
+    Maximal value of D_L (D_L is bond dimension for MPO representing L).
+  D_L_max_forced: bool, optional
+    True if D_L_max has to be reached, otherwise False.
+  L_herm: bool, optional
+    True if Hermitian gauge has to be imposed on MPO representing L, otherwise False.
+  D_psi0_max: integer, optional
+    Maximal value of D_psi0 (D_psi0 is bond dimension for MPS representing psi0).
+  D_psi0_max_forced: bool, optional
+    True if D_psi0_max has to be reached, otherwise False.
+
+Returns:
+  result: float
+    Optimal value of figure of merit.
+  result_m: ndarray
+    Matrix describing the figure of merit as a function of bond dimensions of respectively L [rows] and psi0 [columns].
+  L: list of length N of ndarrays of a shape (Dl_L,Dr_L,d,d) for OBC (Dl_L, Dr_L can vary between sites) or ndarray of a shape (D_L,D_L,d,d,N) for PBC
+    Optimal L in MPO representation.
+  psi0: list of length N of ndarrays of a shape (Dl_psi0,Dr_psi0,d) for OBC (Dl_psi0, Dr_psi0 can vary between sites) or ndarray of a shape (D_psi0,D_psi0,d,N) for PBC
+    Optimal psi0 in MPS representation.
+
+=fin_gen=
+'''fin_gen(N, d, BC, ch, ch2, epsilon=None, L_ini=None, psi0_ini=None, imprecision=10**-2, D_L_max=100, D_L_max_forced=False, L_herm=True, D_psi0_max=100, D_psi0_max_forced=False)'''
+
+Optimization of the figure of merit (usually interpreted as the QFI) over operator L (in MPO representation) and wave function psi0 (in MPS representation) and check of convergence when increasing their bond dimensions. Function for finite size systems.
+
+User has to provide information about the dynamics by specifying a quantum channel ch and its derivative ch2 (or two channels separated by small parameter epsilon) as superoperators in MPO representation.
+There are no constraints on the structure of the channel but the complexity of calculations highly depends on the channel's bond dimension.
+
+Parameters:
+  N: integer
+    Number of sites in the chain of tensors (usually number of particles).
+  d: integer
+    Dimension of local Hilbert space (dimension of physical index).
+  BC: 'O' or 'P'
+    Boundary conditions, 'O' for OBC, 'P' for PBC.
+  ch: list of length N of ndarrays of a shape (Dl_ch,Dr_ch,d**2,d**2) for OBC (Dl_ch, Dr_ch can vary between sites) or ndarray of a shape (D_ch,D_ch,d**2,d**2,N) for PBC
+    Quantum channel as a superoperator in MPO representation.
+  ch2: list of length N of ndarrays of a shape (Dl_ch2,Dr_ch2,d**2,d**2) for OBC (Dl_ch2, Dr_ch2 can vary between sites) or ndarray of a shape (D_ch2,D_ch2,d**2,d**2,N) for PBC
+    Interpretiaon depends on whether epsilon is specifed (2) or not (1, default approach):
+    1) derivative of the quantum channel as a superoperator in the MPO representation,
+    2) the quantum channel as superoperator in the MPO representation for the value of estimated parameter shifted by epsilon in relation to ch.
+  epsilon: float, optional
+    If specified then interpeted as value of a separation between estimated parameters encoded in ch and ch2.
+  L_ini: list of length N of ndarrays of a shape (Dl_L,Dr_L,d,d) for OBC (Dl_L, Dr_L can vary between sites) or ndarray of a shape (D_L,D_L,d,d,N) for PBC, optional
+    Initial MPO for L.
+  psi0_ini: list of length N of ndarrays of a shape (Dl_psi0,Dr_psi0,d) for OBC (Dl_psi0, Dr_psi0 can vary between sites) or ndarray of a shape (D_psi0,D_psi0,d,N) for PBC, optional
+    Initial MPS for psi0.
+  imprecision: float, optional
+    Expected relative imprecision of the end results.
+  D_L_max: integer, optional
+    Maximal value of D_L (D_L is bond dimension for MPO representing L).
+  D_L_max_forced: bool, optional
+    True if D_L_max has to be reached, otherwise False.
+  L_herm: bool, optional
+    True if the Hermitian gauge has to be imposed on MPO representing L, otherwise False.
+  D_psi0_max: integer, optional
+    Maximal value of D_psi0 (D_psi0 is bond dimension for MPS representing psi0).
+  D_psi0_max_forced: bool, optional
+    True if D_psi0_max has to be reached, otherwise False.
+
+Returns:
+  result: float
+    Optimal value of the figure of merit.
+  result_m: ndarray
+    Matrix describing the figure of merit as a function of bond dimensions of respectively L [rows] and psi0 [columns].
+  L: list of length N of ndarrays of a shape (Dl_L,Dr_L,d,d) for OBC (Dl_L, Dr_L can vary between sites) or ndarray of a shape (D_L,D_L,d,d,N) for PBC
+    Optimal L in MPO representation.
+  psi0: list of length N of ndarrays of a shape (Dl_psi0,Dr_psi0,d) for OBC (Dl_psi0, Dr_psi0 can vary between sites) or ndarray of a shape (D_psi0,D_psi0,d,N) for PBC
+    Optimal psi0 in MPS representation.
+
+=fin_state=
+'''fin_state(N, so_before_list, h, so_after_list, rho0, BC='O', L_ini=None, imprecision=10**-2, D_L_max=100, D_L_max_forced=False, L_herm=True)'''
+
+Optimization of the QFI over operator L (in MPO representation) and check of convergence when increasing its bond dimension. Function for finite size systems and fixed state of the system.
+
+User has to provide information about the dynamics by specifying a quantum channel. It is assumed that the quantum channel is translationally invariant and is built from layers of quantum operations.
+User has to provide one defining operation for each layer  as a local superoperator. Those local superoperator have to be input in order of their action on the system.
+Parameter encoding is a stand out quantum operation. It is assumed that parameter encoding acts only once and is unitary so the user has to provide only its generator h.
+Generator h has to be diagonal in the computational basis, or in other words it is assumed that local superoperators are expressed in the eigenbasis of h.
+
+Parameters:
+  N: integer
+    Number of sites in the chain of tensors (usually number of particles).
+  so_before_list: list of ndarrays of a shape (d**(2*k),d**(2*k)) where k describes on how many sites particular local superoperator acts
+    List of local superoperators (in order) which act before unitary parameter encoding.
+  h: ndarray of a shape (d,d)
+    Generator of unitary parameter encoding. Dimension d is the dimension of local Hilbert space (dimension of physical index).
+    Generator h have to be diagonal in computational basis, or in other words it is assumed that local superoperators are expressed in the eigenbasis of h.
+  so_after_list: list of ndarrays of a shape (d**(2*k),d**(2*k)) where k describes on how many sites particular local superoperator acts
+    List of local superoperators (in order) which act after unitary parameter encoding.
+  rho0: list of length N of ndarrays of a shape (Dl_rho0,Dr_rho0,d,d) for OBC (Dl_rho0, Dr_rho0 can vary between sites) or ndarray of a shape (D_rho0,D_rho0,d,d,N) for PBC
+    Density matrix describing initial state of the system in MPO representation.
+  BC: 'O' or 'P', optional
+    Boundary conditions, 'O' for OBC, 'P' for PBC.
+  L_ini: list of length N of ndarrays of shape (Dl_L,Dr_L,d,d) for OBC, (Dl_L, Dr_L can vary between sites) or ndarray of shape (D_L,D_L,d,d,N) for PBC, optional
+    Initial MPO for L.
+  imprecision: float, optional
+    Expected relative imprecision of the end results.
+  D_L_max: integer, optional
+    Maximal value of D_L (D_L is bond dimension for MPO representing L).
+  D_L_max_forced: bool, optional
+    True if D_L_max has to be reached, otherwise False.
+  L_herm: bool, optional
+    True if Hermitian gauge has to be imposed on MPO representing L, otherwise False.
+
+Returns:
+  result: float
+    Optimal value of figure of merit.
+  result_v: ndarray
+    Vector describing figure of merit in function of bond dimensions of L.
+  L: list of length N of ndarrays of a shape (Dl_L,Dr_L,d,d) for OBC (Dl_L, Dr_L can vary between sites) or ndarray of a shape (D_L,D_L,d,d,N) for PBC
+    Optimal L in the MPO representation.
+
+=fin_state_gen=
+'''fin_state_gen(N, d, BC, rho, rho2, epsilon=None, L_ini=None, imprecision=10**-2, D_L_max=100, D_L_max_forced=False, L_herm=True)'''
+
+Optimization of the the figure of merit (usually interpreted as the QFI) over operator L (in MPO representation) and check of convergence when increasing its bond dimension. Function for finite size systems and fixed state of the system.
+User has to provide information about the dynamics by specifying a quantum channel ch and its derivative ch2 (or two channels separated by small parameter epsilon) as superoperators in the MPO representation.
+There are no constraints on the structure of the channel but the complexity of calculations highly depends on channel's bond dimension.
+
+Parameters:
+  N: integer
+    Number of sites in the chain of tensors (usually number of particles).
+  d: integer
+    Dimension of local Hilbert space (dimension of physical index).
+  BC: 'O' or 'P'
+    Boundary conditions, 'O' for OBC, 'P' for PBC.
+  rho: list of length N of ndarrays of a shape (Dl_rho,Dr_rho,d,d) for OBC (Dl_rho, Dr_rho can vary between sites) or ndarray of a shape (D_rho,D_rho,d,d,N) for PBC
+    Density matrix at the output of the quantum channel in the MPO representation.
+  rho2: list of length N of ndarrays of a shape (Dl_rho2,Dr_rho2,d,d) for OBC (Dl_rho2, Dr_rho2 can vary between sites) or ndarray of a shape (D_rho2,D_rho2,d,d,N) for PBC
+    Interpretaion depends on whether epsilon is specifed (2) or not (1, default approach):
+    1) derivative of density matrix at the output of quantum channel in MPO representation,
+    2) density matrix at the output of quantum channel in MPO representation for the value of estimated parameter shifted by epsilon in relation to rho.
+  epsilon: float, optional
+    If specified then it is interpeted as the value of separation between estimated parameters encoded in rho and rho2.
+  L_ini: list of length N of ndarrays of a shape (Dl_L,Dr_L,d,d) for OBC (Dl_L, Dr_L can vary between sites) or ndarray of a shape (D_L,D_L,d,d,N) for PBC, optional
+    Initial MPO for L.
+  imprecision: float, optional
+    Expected relative imprecision of the end results.
+  D_L_max: integer, optional
+    Maximal value of D_L (D_L is bond dimension for MPO representing L).
+  D_L_max_forced: bool, optional
+    True if D_L_max has to be reached, otherwise False.
+  L_herm: bool, optional
+    True if Hermitian gauge has to be imposed on MPO representing L, otherwise False.
+
+Returns:
+  result: float
+    Optimal value of figure of merit.
+  result_v: ndarray
+    Vector describing figure of merit as a function of bond dimensions of L.
+  L: list of length N of ndarrays of a shape (Dl_L,Dr_L,d,d) for OBC (Dl_L, Dr_L can vary between sites) or ndarray of a shape (D_L,D_L,d,d,N) for PBC
+    Optimal L in MPO representation.
