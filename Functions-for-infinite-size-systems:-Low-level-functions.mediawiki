@@ -1,0 +1,251 @@
+=inf_create_channel=
+'''inf_create_channel(d, so_list, tol=10**-10)'''
+
+Creates iMPO for superoperator describing translationally invariant quantum channel from list of local superoperators. Function for infinite size systems.
+
+Local superoperators acting on more then 4 neighbour sites are not currently supported.
+
+Parameters:
+  d: integer
+    Dimension of local Hilbert space (dimension of physical index).
+  so_list: list of ndarrays of a shape (d**(2*k),d**(2*k)) where k describes on how many sites particular local superoperator acts
+    List of local superoperators in order of their action on the system.
+    Local superoperators acting on more then 4 neighbour sites are not currently supported.
+  tol: float, optional
+    Factor which after multiplication by the highest singular value give cutoff on singular values.
+
+Returns:
+  ch: ndarray of a shape (D_ch,D_ch,d**2,d**2)
+    Quantum channel as superoperator in iMPO representation.
+
+=inf_L_normalization=
+'''inf_L_normalization(l)'''
+
+Normalize (shifted) SLD iMPO.
+
+Parameters:
+  l: (shifted) SLD iMPO, expected ndarray of a shape (bd,bd,d,d)
+
+Returns:
+  l: normalized (shifted) SLD iMPO
+
+=inf_psi0_normalization=
+'''inf_psi0_normalization(p)'''
+
+Normalize wave function iMPS.
+
+Parameters:
+  p: wave function iMPS, expected ndarray of a shape (bd,bd,d)
+
+Returns:
+  p: normalized wave function iMPS
+
+=inf_enlarge_bdl=
+'''inf_enlarge_bdl(cold,factor,symfun)'''
+
+Enlarge bond dimension of (shifted) SLD iMPO. Function for infinite size systems.
+
+Parameters:
+  cold: (shifted) SLD iMPO, expected ndarray of a shape (bd,bd,d,d)
+  factor: factor which determine on average relation between old and newly added values of (shifted) SLD iMPO
+  symfun: symmetrize function
+
+Returns:
+  c: (shifted) SLD iMPO with bd += 1
+
+=inf_enlarge_bdpsi=
+'''inf_enlarge_bdpsi(a0old,ratio,symfund)'''
+
+Enlarge bond dimension of wave function iMPS. Function for infinite size systems.
+
+Parameters:
+  a0old: wave function iMPS, expected ndarray of a shape (bd,bd,d)
+  ratio: factor which determine on average relation between last and next to last values of diagonals of wave function iMPS
+  symfund: symmetrize function
+
+Returns:
+  a0: wave function iMPS with bd += 1
+
+=inf_FoM_FoMD_optbd=
+'''inf_FoM_FoMD_optbd(d,ch,chp,epsilon,symfun,symfund,cini=None,a0ini=None,imprecision=10**-2,bdlmax=100,alwaysbdlmax=False,lherm=True,bdpsimax=100,alwaysbdpsimax=False)'''
+
+Iterative optimization of FoM/FoMD over (shifted) SLD iMPO and initial wave function iMPS and also check of convergence in bond dimensions. Function for infinite size systems.
+
+Parameters:
+  d: dimension of local Hilbert space (dimension of physical index)
+  ch: iMPO for quantum channel at the value of estimated parameter phi=phi_0, expected ndarray of a shape (bd,bd,d**2,d**2)
+  chp: iMPO for quantum channel at the value of estimated parameter phi=phi_0+epsilon, expected ndarray of a shape (bd,bd,d**2,d**2)
+  epsilon: value of a separation between estimated parameters encoded in ch and chp, float
+  symfun: symmetrize function for iMPO for (shifted) SLD
+  symfund: symmetrize function for iMPS for initial wave function
+  cini: initial iMPO for (shifted) SLD, expected TN of a shape (bd,bd,d,d)
+  a0ini: initial iMPS for initial wave function, expected TN of a shape (bd,bd,d)
+  imprecision: expected imprecision of the end results, default value is 10**-2
+  bdlmax: maximal value of bd for (shifted) SLD iMPO, default value is 100
+  alwaysbdlmax: boolean value, True if maximal value of bd for (shifted) SLD iMPO have to be reached, otherwise False (default value)
+  lherm: boolean value, True (default value) when Hermitian gauge is imposed on SLD iMPO, otherwise False
+  bdpsimax: maximal value of bd for iMPS for initial wave function, default value is 100
+  alwaysbdpsimax: boolean value, True if maximal value of bd for iMPS for initial wave function have to be reached, otherwise False (default value)
+
+Returns:
+  result: optimal value of FoM/FoMD
+  resultm: matrix describing FoM/FoMD in function of bd of respectively (shifted) SLD iMPO [rows] and initial wave function iMPS [columns]
+  c: optimal iMPO for (shifted) SLD
+  a0: optimal iMPS for initial wave function
+
+=inf_FoM_optbd=
+'''inf_FoM_optbd(d,a,b,epsilon,symfun,cini=None,imprecision=10**-2,bdlmax=100,alwaysbdlmax=False,lherm=True)'''
+
+Optimization of FoM over (shifted) SLD iMPO and also check of convergence in bond dimension. Function for infinite size systems.
+
+Parameters:
+  d: dimension of local Hilbert space (dimension of physical index)
+  a: iMPO for density matrix at the value of estimated parameter phi=phi_0, expected ndarray of a shape (bd,bd,d,d)
+  b: iMPO for density matrix at the value of estimated parameter phi=phi_0+epsilon, expected ndarray of a shape (bd,bd,d,d)
+  epsilon: value of a separation between estimated parameters encoded in a and b, float
+  symfun: symmetrize function for iMPO for (shifted) SLD
+  cini: initial iMPO for (shifted) SLD, expected TN of a shape (bd,bd,d,d)
+  imprecision: expected imprecision of the end results, default value is 10**-2
+  bdlmax: maximal value of bd for (shifted) SLD iMPO, default value is 100
+  alwaysbdlmax: boolean value, True if maximal value of bd for (shifted) SLD iMPO have to be reached, otherwise False (default value)
+  lherm: boolean value, True (default value) when Hermitian gauge is imposed on SLD iMPO, otherwise False
+
+Returns:
+  result: optimal value of FoM
+  resultv: matrix describing FoM in function of bd of (shifted) SLD iMPO
+  c: optimal iMPO for (shifted) SLD
+
+=inf_FoMD_optbd=
+'''inf_FoMD_optbd(d,c2d,cpd,epsilon,symfund,a0ini=None,imprecision=10**-2,bdpsimax=100,alwaysbdpsimax=False)'''
+
+Optimization of FoMD over initial wave function iMPS and also check of convergence in bond dimension. Function for infinite size systems.
+
+Parameters:
+  d: dimension of local Hilbert space (dimension of physical index)
+  c2d: iMPO for square of dual of (shifted) SLD at the value of estimated parameter phi=-phi_0, expected ndarray of a shape (bd,bd,d,d)
+  cpd: iMPO for dual of (shifted) SLD at the value of estimated parameter phi=-(phi_0+epsilon), expected ndarray of a shape (bd,bd,d,d)
+  epsilon: value of a separation between estimated parameters encoded in c2d and cpd, float
+  symfund: symmetrize function for iMPS for initial wave function
+  a0ini: initial iMPS for initial wave function, expected TN of a shape (bd,bd,d)
+  imprecision: expected imprecision of the end results, default value is 10**-2
+  bdpsimax: maximal value of bd for iMPS for initial wave function, default value is 100
+  alwaysbdpsimax: boolean value, True if maximal value of bd for iMPS for initial wave function have to be reached, otherwise False (default value)
+
+Returns:
+  result: optimal value of FoMD
+  resultv: matrix describing FoMD in function of bd of initial wave function iMPS
+  a0: optimal iMPS for initial wave function
+
+=inf_FoM_FoMD_optm=
+'''inf_FoM_FoMD_optm(c,a0,ch,chp,epsilon,symfun,symfund,imprecision=10**-2,lherm=True)'''
+
+Iterative optimization of FoM/FoMD over (shifted) SLD iMPO and initial wave function iMPS. Function for infinite size systems.
+
+Parameters:
+  c: iMPO for (shifted) SLD, expected ndarray of a shape (bd,bd,d,d)
+  a0: iMPS for initial wave function, expected ndarray of a shape (bd,bd,d)
+  ch: iMPO for quantum channel at the value of estimated parameter phi=phi_0, expected ndarray of a shape (bd,bd,d**2,d**2)
+  chp: iMPO for quantum channel at the value of estimated parameter phi=phi_0+epsilon, expected ndarray of a shape (bd,bd,d**2,d**2)
+  epsilon: value of a separation between estimated parameters encoded in ch and chp, float
+  symfun: symmetrize function for iMPO for (shifted) SLD
+  symfund: symmetrize function for iMPS for initial wave function
+  imprecision: expected imprecision of the end results, default value is 10**-2
+  lherm: boolean value, True (default value) when Hermitian gauge is imposed on SLD iMPO, otherwise False
+
+Returns:
+  fval: optimal value of FoM/FoMD
+  c: optimal iMPO for (shifted) SLD
+  a0: optimal iMPS for initial wave function
+
+=inf_FoM_optm_glob=
+'''inf_FoM_optm_glob(a,b,c,epsilon,symfun,imprecision=10**-2,lherm=True)'''
+
+Optimization of FoM over iMPO for (shifted) SLD. Function for infinite size systems.
+
+Parameters:
+  a: iMPO for density matrix at the value of estimated parameter phi=phi_0, expected ndarray of a shape (bd,bd,d,d)
+  b: iMPO for density matrix at the value of estimated parameter phi=phi_0+epsilon, expected ndarray of a shape (bd,bd,d,d)
+  c: iMPO for (shifted) SLD, expected ndarray of a shape (bd,bd,d,d)
+  epsilon: value of a separation between estimated parameters encoded in a and b, float
+  symfun: symmetrize function for iMPO for (shifted) SLD
+  imprecision: expected imprecision of the end results, default value is 10**-2
+  lherm: boolean value, True (default value) when Hermitian gauge is imposed on SLD iMPO, otherwise False
+Returns:
+  fomval: optimal value of FoM
+  c: optimal iMPO for (shifted) SLD
+
+=inf_FoMD_optm_glob=
+'''inf_FoMD_optm_glob(c2d,cpd,a0,epsilon,symfund,imprecision=10**-2)'''
+
+Optimization of FoMD over iMPS for initial wave function. Function for infinite size systems.
+
+Parameters:
+  c2d: iMPO for square of dual of (shifted) SLD at the value of estimated parameter phi=-phi_0, expected ndarray of a shape (bd,bd,d,d)
+  cpd: iMPO for dual of (shifted) SLD at the value of estimated parameter phi=-(phi_0+epsilon), expected ndarray of a shape (bd,bd,d,d)
+  a0: iMPS for initial wave function, expected ndarray of a shape (bd,bd,d)
+  epsilon: value of a separation between estimated parameters encoded in c2d and cpd, float
+  symfund: symmetrize function for iMPS for initial wave function
+  imprecision: expected imprecision of the end results, default value is 10**-2
+
+Returns:
+  fomdval: optimal value of FoMD
+  a0: optimal iMPS for initial wave function
+
+=inf_FoM_optm_loc=
+'''inf_FoM_optm_loc(a,b,c,epsilon,imprecision=10**-2,lherm=True)'''
+
+Calculate localy optimal iMPO for (shifted) SLD. Function for infinite size systems.
+
+Parameters:
+  a: iMPO for density matrix at the value of estimated parameter phi=phi_0, expected ndarray of a shape (bd,bd,d,d)
+  b: iMPO for density matrix at the value of estimated parameter phi=phi_0+epsilon, expected ndarray of a shape (bd,bd,d,d)
+  c: iMPO for (shifted) SLD, expected ndarray of a shape (bd,bd,d,d)
+  epsilon: value of a separation between estimated parameters encoded in a and b, float
+  imprecision: expected imprecision of the end results, default value is 10**-2
+  lherm: boolean value, True (default value) when Hermitian gauge is imposed on SLD iMPO, otherwise False
+
+Returns:
+  c: localy optimal iMPO for (shifted) SLD
+
+=inf_FoMD_optm_loc=
+'''inf_FoMD_optm_loc(c2d,cpd,a0,epsilon,imprecision=10**-2)'''
+
+Calculate localy optimal iMPS for initial wave function. Function for infinite size systems.
+
+Parameters:
+  c2d: iMPO for square of dual of (shifted) SLD at the value of estimated parameter phi=-phi_0, expected ndarray of a shape (bd,bd,d,d)
+  cpd: iMPO for dual of (shifted) SLD at the value of estimated parameter phi=-(phi_0+epsilon), expected ndarray of a shape (bd,bd,d,d)
+  a0: iMPS for initial wave function, expected ndarray of a shape (bd,bd,d)
+  epsilon: value of a separation between estimated parameters encoded in c2d and cpd, float
+  imprecision: expected imprecision of the end results, default value is 10**-2
+
+Returns:
+  a0: localy optimal iMPS for initial wave function
+
+=inf_FoM_val=
+'''inf_FoM_val(a,b,c,epsilon)'''
+
+Calculate value of FoM. Function for infinite size systems.
+
+Parameters:
+  a: iMPO for density matrix at the value of estimated parameter phi=phi_0, expected ndarray of a shape (bd,bd,d,d)
+  b: iMPO for density matrix at the value of estimated parameter phi=phi_0+epsilon, expected ndarray of a shape (bd,bd,d,d)
+  c: iMPO for (shifted) SLD, expected ndarray of a shape (bd,bd,d,d)
+  epsilon: value of a separation between estimated parameters encoded in a and b, float
+
+Returns:
+  fomval: value of FoM
+
+=inf_FoMD_val=
+'''inf_FoMD_val(c2d,cpd,a0,epsilon)'''
+
+Calculate value of FoMD. Function for infinite size systems.
+
+Parameters:
+  c2d: iMPO for square of dual of (shifted) SLD at the value of estimated parameter phi=-phi_0, expected ndarray of a shape (bd,bd,d,d)
+  cpd: iMPO for dual of (shifted) SLD at the value of estimated parameter phi=-(phi_0+epsilon), expected ndarray of a shape (bd,bd,d,d)
+  a0: iMPS for initial wave function, expected ndarray of a shape (bd,bd,d)
+  epsilon: value of a separation between estimated parameters encoded in c2d and cpd, float
+
+Returns:
+  fomdval: value of FoMD
