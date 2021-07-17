@@ -1,0 +1,157 @@
+=channel_acting_on_operator=
+'''channel_acting_on_operator(ch, o)'''
+
+Creates MPO/iMPO for operator o after the evolution through quantum channel ch.
+
+Parameters:
+  ch: list of length N of ndarrays of a shape (Dl_ch,Dr_ch,d**2,d**2) for OBC (Dl_ch, Dr_ch can vary between sites) or ndarray of a shape (D_ch,D_ch,d**2,d**2,N) for PBC or ndarray of a shape (D_ch,D_ch,d**2,d**2) for infinite approach
+    Quantum channel as superoperator in MPO/iMPO representation.
+  o: list of length N of ndarrays of a shape (Dl_o,Dr_o,d,d) for OBC (Dl_o,Dr_o can vary between sites) or ndarray of a shape (D_o,D_o,d,d,N) for PBC or ndarray of a shape (D_o,D_o,d,d) for infinite approach
+    Operator in MPO/iMPO representation.
+
+Returns:
+  ch_o: list of length N of ndarrays of a shape (Dl_ch*Dl_o,Dr_ch*Dr_o,d,d) for OBC (Dl_ch*Dl_o, Dr_ch*Dr_o can vary between sites) or ndarray of a shape (D_ch*D_o,D_ch*D_o,d,d,N) for PBC or ndarray of a shape (D_ch*D_o,D_ch*D_o,d,d) for infinite approach
+    Operator after the evolution through quantum channel in MPO/iMPO representation.
+
+=wave_function_to_density_matrix=
+'''wave_function_to_density_matrix(p)'''
+
+Creates density matrix in MPO/iMPO representation from wave function in MPS/iMPS representation.
+
+Parameters:
+  p: list of length N of ndarrays of a shape (Dl_p,Dr_p,d) for OBC (Dl_p, Dr_p can vary between sites) or ndarray of a shape (D_p,D_p,d,N) for PBC or ndarray of a shape (D_p,D_p,d) for infinite approach
+    Wave function in MPS/iMPS representation.
+
+Returns:
+  r: list of length N of ndarrays of a shape (Dl_r,Dr_r,d,d) for OBC (Dl_r, Dr_r can vary between sites) or ndarray of a shape (D_r,D_r,d,d,N) for PBC or ndarray of a shape (D_r,D_r,d,d) for infinite approach
+    Density matrix in MPO/iMPO representation.
+
+=Kraus_to_superoperator=
+'''Kraus_to_superoperator(kraus_list)'''
+
+Creates superoperator from the list of Kraus operators.
+
+This function is designed to creates local superoperators from the list of local Kraus operators so dk = d**k where d is dimension of local Hilbert space (dimension of physical index) and k is number of sites on which local Kraus operators acts.
+In this framework Kraus operators have to be square.
+
+Parameters:
+  kraus_list: list of ndarrays of a shape (dk,dk) where dk is dimension of a Kraus operator
+    List of Kraus operators.
+
+Returns:
+  so: ndarray of a shape (dk**2,dk**2)
+    Superoperator.
+
+=fullHilb=
+'''fullHilb(N, BC, so_before_list, h, so_after_list, imprecision=10**-2)'''
+
+Optimization of the QFI over operator L (in full Hilbert space) and wave function psi0 (in full Hilbert space).
+
+Function designed to be complementary to fin() so it has the same inputs.
+User has to provide information about the dynamics by specifying quantum channel. It is assumed that quantum channel is translationally invariant and is build from layers of quantum operations.
+User has to provide one defining for each layer operation as a local superoperator. Those local superoperator have to be input in order of their action on the system.
+Parameter encoding is a stand out quantum operation. It is assumed that parameter encoding acts only once and is unitary so the user have to provide only its generator h.
+Generator h have to be diagonal in computational basis, or in other words it is assumed that local superoperators are expressed in the eigenbasis of h.
+
+Parameters:
+  N: integer
+    Number of sites in the chain of tensors (usually number of particles).
+  BC: 'O' or 'P'
+    Boundary conditions, 'O' for OBC, 'P' for PBC.
+  so_before_list: list of ndarrays of a shape (d**(2*k),d**(2*k)) where k describes on how many sites particular local superoperator acts
+    List of local superoperators (in order) which act before unitary parameter encoding.
+  h: ndarray of a shape (d,d)
+    Generator of unitary parameter encoding. Dimension d is the dimension of local Hilbert space (dimension of physical index).
+    Generator h have to be diagonal in computational basis, or in other words it is assumed that local superoperators are expressed in the eigenbasis of h.
+  so_after_list: list of ndarrays of a shape (d**(2*k),d**(2*k)) where k describes on how many sites particular local superoperator acts
+    List of local superoperators (in order) which act after unitary parameter encoding.
+  imprecision: float, optional
+    Expected relative imprecision of the end results.
+
+Returns:
+  result: float
+    Optimal value of figure of merit.
+  L: ndarray of a shape (d**N,d**N)
+    Optimal L in full Hilbert space.
+  psi0: ndarray of a shape (d**N,)
+    Optimal psi0 in full Hilbert space.
+
+=fullHilb_FoM_FoMD_opt=
+'''fullHilb_FoM_FoMD_opt(n,d,ch,chp,imprecision=10**-2)'''
+
+Iterative optimization of FoM/FoMD over SLD and initial wave function using standard full Hilbert space description.
+
+Parameters:
+  n: number of particles
+  d: dimension of local Hilbert space
+  ch: superoperator for quantum channel describing decoherence, expected ndarray of a shape (d**n,d**n)
+  chp: superoperator for generalized derivative of quantum channel describing decoherence, expected ndarray of a shape (d**n,d**n)
+  imprecision: expected imprecision of the end results, default value is 10**-2
+
+Returns:
+  result: optimal value of FoM/FoMD
+  l: optimal SLD
+  psi0: optimal initial wave function
+
+=fullHilb_FoM_val=
+'''fullHilb_FoM_val(rho,rhop)'''
+
+Calculate value of FoM using standard full Hilbert space description.
+
+Parameters:
+  rho: density matrix
+  rhop: generalized derivative of density matrix
+
+Returns:
+  fomval: value of FoM
+
+=fullHilb_FoMD_val=
+'''fullHilb_FoMD_val(l2d,lpd)'''
+
+Calculate value of FoMD using standard full Hilbert space description.
+
+Parameters:
+  l2d: square of dual of SLD
+  lpd: dual of generalized derivative of SLD
+
+Returns:
+  fomdval: value of FoMD
+
+=MPS_to_fullHilb_wave_function=
+'''MPS_to_fullHilb_wave_function(a)'''
+
+Creates wave function in full Hilbert space from its MPS description.
+
+Parameters:
+  a: list of length N of ndarrays of a shape (Dl_a,Dr_a,d) for OBC (Dl_a, Dr_a can vary between sites) or ndarray of a shape (D_a,D_a,d,N) for PBC
+    MPS.
+
+Returns:
+  b: ndarray of a shape (d**N,)
+    Wave function in full Hilbert space.
+
+=MPO_to_fullHilb_operator=
+'''MPO_to_fullHilb_operator(a)'''
+
+Creates operator in full Hilbert space from its MPO description.
+
+Parameters:
+  a: list of length N of ndarrays of a shape (Dl_a,Dr_a,d,d) for OBC (Dl_a, Dr_a can vary between sites) or ndarray of a shape (D_a,D_a,d,d,N) for PBC
+    MPO.
+
+Returns:
+  b: ndarray of a shape (d**N,d**N)
+    Operator in full Hilbert space.
+
+=MPO_to_fullHilb_superoperator=
+'''MPO_to_fullHilb_superoperator(a)'''
+
+Creates a superoperator in the full Hilbert space from its MPO description.
+
+Parameters:
+  a: list of length N of ndarrays of a shape (Dl_a,Dr_a,d**2,d**2) for OBC (Dl_a, Dr_a can vary between sites) or ndarray of a shape (D_a,D_a,d**2,d**2,N) for PBC
+    MPO.
+
+Returns:
+  b: ndarray of a shape (d**(2*N),d**(2*N))
+    Superoperator in full Hilbert space.
